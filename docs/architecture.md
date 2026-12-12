@@ -207,6 +207,7 @@ game_controller_monitor/
 │   ├── core/                   identité, registre, catalogue, moniteur, préférences
 │   ├── fakes/                  doubles de test partagés
 │   └── widgets/                tableau de bord, paramètres, cycle de vie
+├── icons/                      icône de l'application, icônes de notification (thèmes clair et sombre)
 ├── installer/                  installateur Inno Setup (voir installation.md)
 └── windows/
     ├── devquery_forwarder/     relais natif de 10 lignes (voir choix techniques)

@@ -41,8 +41,7 @@ OutputBaseFilename=GameControllerMonitor-{#AppVersion}-setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-; To enable once the application icon is defined:
-; SetupIconFile=..\windows\runner\resources\app_icon.ico
+SetupIconFile=..\icons\application.ico
 
 [Languages]
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"

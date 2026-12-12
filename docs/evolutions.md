@@ -8,6 +8,7 @@ Le terrain est préparé :
 - **Plusieurs observateurs sont possibles.** Un `TrayBatteryPresenter` implémentera `ControllerObserver` et s'abonnera à `monitor.registry`. Grâce au rejeu de `ControllerRegistry.addObserver`, il reçoit immédiatement les manettes déjà connectées, même s'il est créé après la fenêtre.
 - **Le point de branchement est identifié** : `AppServices.create()` crée un `UnavailableTrayIcon`, qu'il suffira de remplacer par une implémentation de `TrayIcon` (`app/tray/tray_icon.dart`).
 - **Le réglage existe** : `trayIconEnabled` est enregistré dans le fichier de préférences et déjà relié à `TrayIcon.show()` / `hide()` par `PreferenceEffects`.
+- **Les icônes sont prêtes** : `icons/tray-theme-clair.ico` et `icons/tray-theme-sombre.ico` (16 à 48 px), déclarées comme assets dans `pubspec.yaml`, donc copiées dans `data/flutter_assets/icons/`. Choisir celle qui correspond au thème de la barre des tâches (valeur `SystemUsesLightTheme` de `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`).
 - **La fenêtre est pilotable** : `AppWindow` (`hide()`, `restore()`) servira à masquer la fenêtre et à la rouvrir depuis l'icône. Au lancement à l'ouverture de session, `BackgroundStart` masque déjà la fenêtre dès que `TrayIcon.isShown` est vrai.
 
 Reste à faire : implémenter `TrayIcon` (`Shell_NotifyIcon` en FFI, ou un paquet comme `tray_manager`), intercepter la fermeture de la fenêtre pour la masquer au lieu de quitter quand l'icône est active, et décider si la surveillance continue fenêtre masquée (raison `trayIcon` tenue en permanence) ou seulement à l'ouverture du menu. Une fois l'icône disponible, retirer la mention « Bientôt disponible » de la page Paramètres.
@@ -54,4 +55,4 @@ Le rapprochement « dernière mesure Bluetooth » se fait par modèle : avec plu
 
 - Valider sur le matériel chaque transport (USB, Bluetooth, adaptateur Xbox Wireless) et compléter `known_products.dart` avec les identifiants rencontrés.
 - Les objets WGI sont relus à chaque rafraîchissement ; s'ils deviennent nombreux, mettre en cache les `RawGameController` par `NonRoamableId`.
-- Icône de l'application, signature de code, éventuellement paquet MSIX : voir [installation.md](installation.md).
+- Signature de code, éventuellement paquet MSIX : voir [installation.md](installation.md).

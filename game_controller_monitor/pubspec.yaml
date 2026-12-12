@@ -19,3 +19,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # The application icon itself is not set here but in
+  # windows/runner/Runner.rc, which embeds icons/application.ico in the exe.
+  # These two are for the future notification area icon, one per theme.
+  assets:
+    - icons/tray-theme-clair.ico
+    - icons/tray-theme-sombre.ico

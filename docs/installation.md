@@ -28,13 +28,13 @@ L'`AppId` (GUID) du script ne doit jamais changer : c'est lui qui permet à Wind
 | Rien n'est écrit dans le dossier d'installation | Préférences dans AppData ([preferences.md](preferences.md)), aucune autre écriture |
 | Nom d'exécutable propre | `GameControllerMonitor.exe` (`BINARY_NAME` dans `windows/CMakeLists.txt`) |
 | Propriétés du fichier (Explorateur, Gestionnaire des tâches) | `windows/runner/Runner.rc` : nom du produit, description |
+| Icône | `icons/application.ico` (16 à 256 px), intégrée à l'exécutable par `Runner.rc` (ressource `IDI_APP_ICON`, chargée aussi par la fenêtre) et reprise par l'installateur (`SetupIconFile`). Sous Windows, ce n'est pas `pubspec.yaml` qui fixe l'icône de l'application |
 | Version | Lue dans `pubspec.yaml` (`version: 1.0.0+1`), reportée dans l'exécutable et l'installateur |
 | Dépendances natives | `devquery_forwarder.dll` copiée par la règle `install` de CMake dans le dossier de build |
 | Runtime Visual C++ | `msvcp140.dll`, `vcruntime140.dll` et `vcruntime140_1.dll` copiées depuis la machine de build à côté de l'exécutable, comme le recommande la documentation Flutter |
 
 ### Reste à faire
 
-- **Icône** : remplacer `windows/runner/resources/app_icon.ico`, puis décommenter `SetupIconFile` dans le script.
 - **Signature** : sans certificat de signature de code, SmartScreen avertit au premier lancement de l'installateur. Signer `GameControllerMonitor.exe` puis le `setup.exe` (`signtool`, directive `SignTool` d'Inno Setup).
 - **Alternative MSIX** : nécessaire pour le Microsoft Store. Le paquet `msix` génère le paquet depuis `pubspec.yaml`. Attention : une application MSIX ne peut pas écrire la clé `Run` ; le démarrage avec Windows passe alors par l'extension `windows.startupTask` du manifeste et l'API `StartupTask`. Seule `WindowsStartupRegistration` serait à remplacer, derrière l'interface `StartupRegistration`.
 
