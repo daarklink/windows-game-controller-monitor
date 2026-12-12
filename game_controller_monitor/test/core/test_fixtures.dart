@@ -18,6 +18,7 @@ ControllerConnection xboxConnection(
 }) => ControllerConnection(
   id: id,
   vendorId: 0x045E,
+  productId: 0x0B13,
   model: xboxSeries,
   type: type,
   battery: battery,

@@ -2,10 +2,12 @@
 
 ## 1. Windows.Gaming.Input plutôt que XInput
 
-XInput (`XInputGetBatteryInformation`) ne renvoie que quatre niveaux (vide, faible, moyen, plein) et, en USB, se contente de « filaire » sans niveau. L'application utilise donc **Windows.Gaming.Input** (WGI), l'API WinRT qui lui succède :
+XInput (`XInputGetBatteryInformation`) ne renvoie que quatre niveaux (vide, faible, moyen, plein) et rien du tout en Bluetooth LE. L'application liste donc les manettes avec **Windows.Gaming.Input** (WGI), l'API WinRT qui lui succède :
 
 - `RawGameController.RawGameControllers` liste toutes les manettes : Xbox sur tous les transports (USB/GIP, Bluetooth, adaptateur Xbox Wireless) et les manettes HID (DualShock 4, DualSense, Switch Pro…) ;
-- `IGameControllerBatteryInfo.TryGetBatteryReport()` renvoie un `BatteryReport` avec la capacité restante et la capacité pleine charge **en milliwattheures**, d'où un pourcentage réel, y compris en USB, ainsi que l'état de charge (en charge, sur batterie, chargée, sans batterie).
+- `IGameControllerBatteryInfo.TryGetBatteryReport()` renvoie un `BatteryReport` exprimé en milliwattheures avec l'état de charge (en charge, sur batterie, branchée sans charge, sans batterie).
+
+Ces milliwattheures sont toutefois **fictives pour les manettes Xbox** : voir la section 4, qui explique pourquoi la batterie est corrigée.
 
 `RawGameController` est préféré à `Gamepad` car il couvre aussi les manettes non Xbox et expose `HardwareVendorId` / `HardwareProductId`, utilisés pour identifier le modèle.
 
@@ -51,13 +53,34 @@ Windows ne publie de notification de batterie que pour le Bluetooth. Pour une ma
 
 Sans manette USB, ou en Bluetooth seul, aucune minuterie ne tourne. La décision est isolée dans `ControllerPlatform.signalsBatteryChangesOver` et `FallbackRefresh` : la désactiver revient à ne plus l'appeler.
 
-## 4. Aucune surveillance quand la fenêtre est réduite
+## 4. Corriger la batterie des manettes Xbox
+
+Mesures relevées sur une manette Xbox Series (Bluetooth LE puis USB), dont Windows affichait 88 % dans les Paramètres Bluetooth :
+
+| Transport | Windows.Gaming.Input | XInput | Propriété Bluetooth (Paramètres) |
+|---|---|---|---|
+| Bluetooth LE | 100 / 1000 mWh, soit **10 %** constant | « déconnectée », niveau vide | **88 %** |
+| USB | 1000 / 1000 mWh, soit **100 %**, état *Idle* | NiMH, niveau `FULL` (3 sur 4) | 88 % (déconnectée, dernière valeur) |
+
+**En Bluetooth LE**, la collection HID lue par WGI ne contient aucun champ batterie (seulement les axes et la croix) : les 100/1000 mWh sont une valeur par défaut, pas une mesure. C'est aussi ce que lisent les outils tiers qui affichent 10 %. Le vrai niveau provient du service GATT *Battery* (`0x180F`) de la manette : Windows le lit et l'enregistre dans la propriété PnP `{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2`, celle qu'affichent les Paramètres. `BluetoothBatteryReader` la lit avec `DevGetObjects` et la rattache à la manette WGI grâce au VID/PID présent dans l'identifiant des services GATT enfants (`…_Dev_VID&02045e_PID&0b13_…`).
+
+**En USB et via l'adaptateur Xbox Wireless**, le protocole GIP ne transmet que les quatre paliers d'XInput, que WGI convertit en capacités fictives (« plein » devient 1000/1000). Aucune API publique ne donne de pourcentage exact sur ces transports. `BatteryCorrector` applique donc :
+
+- **USB, sans recharge** (état *Idle* ou *Discharging*) : la manette est alimentée par le câble et sa batterie ne varie pas. La dernière mesure Bluetooth du même modèle reste exacte et est réutilisée, avec la mention « Dernière mesure Bluetooth » ;
+- **USB en charge, ou adaptateur** : le palier est affiché avec « ≈ » et la mention « Niveau approximatif » ;
+- **Bluetooth sans mesure GATT** : « niveau non communiqué » plutôt que le faux 10 %.
+
+Le rapprochement USB ⇄ Bluetooth se fait par nom de modèle, car Microsoft attribue un identifiant produit différent à chaque transport. Si plusieurs manettes du même modèle sont appairées, la mesure est ambiguë et l'application revient au niveau approximatif.
+
+`CorrectedBatterySource` décore la source WGI : la lecture, la correction (`BatteryCorrector`, logique pure et testée) et l'accès aux propriétés Bluetooth (`BluetoothBatteryReader`) restent séparés.
+
+## 5. Aucune surveillance quand la fenêtre est réduite
 
 `WindowVisibilityBinding` écoute `AppLifecycleListener` : Flutter Windows signale la fenêtre comme « masquée » quand elle est réduite. La demande `MonitoringReason.visibleWindow` est alors relâchée et `ControllerMonitor.stop()` ferme les requêtes DevQuery et annule les minuteries : plus aucun cycle CPU n'est consommé. Au retour, la surveillance redémarre et relit immédiatement l'état.
 
 `MonitoringDemand` compte des **raisons** plutôt qu'un booléen : c'est ce qui permettra à l'icône de notification de maintenir la surveillance fenêtre réduite (voir [evolutions.md](evolutions.md)).
 
-## 5. Relier la même manette en USB et en Bluetooth
+## 6. Relier la même manette en USB et en Bluetooth
 
 Windows ne fournit aucun identifiant commun aux deux connexions d'une manette : `NonRoamableId` (WGI) est propre à chaque connexion, l'USB expose un numéro de série, le Bluetooth une adresse MAC, sans lien entre eux.
 
@@ -69,7 +92,7 @@ Limites assumées :
 - les liens ne survivent pas au redémarrage (stockage en mémoire, voir évolutions) ;
 - si le lien n'est pas établi, chaque connexion a simplement sa propre carte, ce qui correspond au comportement de repli demandé.
 
-## 6. Distinguer le type de connexion
+## 7. Distinguer le type de connexion
 
 WGI n'indique qu'un booléen `IsWireless`. `ConnectionTypeResolver` complète :
 
@@ -77,7 +100,7 @@ WGI n'indique qu'un booléen `IsWireless`. `ConnectionTypeResolver` complète :
 - sans fil et fabricant autre que Microsoft : Bluetooth (seul transport sans fil des manettes Sony et Nintendo sur PC) ;
 - sans fil et Microsoft : Microsoft attribue un identifiant produit propre aux variantes Bluetooth (`0x0B13` pour la manette Xbox Series en Bluetooth, `0x0B12` en USB). Via l'adaptateur Xbox Wireless, la manette garde son identifiant USB ; le catalogue permet donc de distinguer Bluetooth et adaptateur.
 
-## 7. Logos et cadre légal
+## 8. Logos et cadre légal
 
 | Famille | Logo | Source |
 |---|---|---|
@@ -90,11 +113,11 @@ Les icônes de Font Awesome Free sont sous licence CC BY 4.0, le paquet Flutter 
 
 Simple Icons (CC0) a retiré les logos Xbox et Nintendo à la demande de leurs propriétaires, et aucune bibliothèque libre ne fournit de logo Nintendo Switch : c'est un signal clair, d'où l'icône générique en rouge Nintendo plutôt qu'un logo redessiné.
 
-## 8. Interface
+## 9. Interface
 
 - Une carte par manette physique (`ControllerCard`), dans une grille responsive (`SliverGridDelegateWithMaxCrossAxisExtent`).
 - En haut à gauche : logo dans une pastille de la couleur de la marque, marque et modèle.
 - En haut à droite : badge de connexion (prise pour l'USB, Bluetooth, onde pour l'adaptateur) avec une infobulle explicative.
-- En bas : pourcentage, état de charge et jauge animée, colorée selon le niveau (rouge sous 20 %, orange sous 50 %).
+- En bas : pourcentage, état de charge et jauge animée, colorée selon le niveau (rouge sous 20 %, orange sous 50 %). Un niveau qui n'est pas une mesure exacte porte une mention (« Niveau approximatif », « Dernière mesure Bluetooth ») dont l'infobulle explique la raison.
 - `BatteryInfo` étant une classe scellée, chaque cas (niveau, sans batterie, inconnu) est traité de façon exhaustive par un `switch`.
 - Thème Material 3 clair et sombre, qui suit le réglage système.

@@ -36,19 +36,76 @@ class BatteryLevelView extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              '${level.percent} %',
-              style: textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  level.accuracy == BatteryAccuracy.approximate
+                      ? '≈ ${level.percent} %'
+                      : '${level.percent} %',
+                  style: textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             ChargeStateLabel(state: level.chargeState),
           ],
         ),
         const SizedBox(height: 8),
         BatteryGauge(percent: level.percent),
+        if (BatteryAccuracyNote.noteFor(level.accuracy) case final note?) ...[
+          const SizedBox(height: 6),
+          BatteryAccuracyNote(note: note),
+        ],
       ],
+    );
+  }
+}
+
+/// Flags a level that was not measured just now; the tooltip says why.
+class BatteryAccuracyNote extends StatelessWidget {
+  const BatteryAccuracyNote({super.key, required this.note});
+
+  final ({String label, String explanation}) note;
+
+  static ({String label, String explanation})? noteFor(
+    BatteryAccuracy accuracy,
+  ) => switch (accuracy) {
+    BatteryAccuracy.measured => null,
+    BatteryAccuracy.approximate => (
+      label: 'Niveau approximatif',
+      explanation:
+          'Sans Bluetooth, la manette ne transmet que 4 paliers '
+          '(vide, faible, moyen, plein).',
+    ),
+    BatteryAccuracy.lastMeasured => (
+      label: 'Dernière mesure Bluetooth',
+      explanation:
+          'Aucune mesure exacte n\'est disponible en USB. Branchée sans '
+          'recharge, la batterie ne varie pas : la dernière mesure '
+          'Bluetooth reste valable.',
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Tooltip(
+      message: note.explanation,
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            note.label,
+            style: theme.textTheme.bodySmall?.copyWith(color: color),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -91,7 +148,7 @@ class ChargeStateLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, text) = switch (state) {
       ChargeState.charging => (Icons.bolt, 'En charge'),
-      ChargeState.idle => (Icons.check_circle_outline, 'Chargée'),
+      ChargeState.idle => (Icons.power_outlined, 'Branchée'),
       ChargeState.discharging => (Icons.battery_std_outlined, 'Sur batterie'),
     };
     final color = Theme.of(context).colorScheme.onSurfaceVariant;

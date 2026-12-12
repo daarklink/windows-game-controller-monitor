@@ -14,7 +14,7 @@ class ControllerGrid extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 360,
-        mainAxisExtent: 190,
+        mainAxisExtent: 210,
         mainAxisSpacing: 16,
         crossAxisSpacing: 16,
       ),

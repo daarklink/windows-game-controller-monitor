@@ -31,6 +31,15 @@ final class Guid extends Struct {
       data4[i] = part(16 + i * 2, 18 + i * 2);
     }
   }
+
+  /// Lowercase canonical form, without braces.
+  String toCanonicalString() {
+    String hex(int value, int width) =>
+        value.toRadixString(16).padLeft(width, '0');
+    final tail = [for (var i = 0; i < 8; i++) hex(data4[i], 2)].join();
+    return '${hex(data1, 8)}-${hex(data2, 4)}-${hex(data3, 4)}-'
+        '${tail.substring(0, 4)}-${tail.substring(4)}';
+  }
 }
 
 extension GuidAllocation on Allocator {

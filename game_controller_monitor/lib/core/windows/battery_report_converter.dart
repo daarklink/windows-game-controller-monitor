@@ -4,8 +4,8 @@ import 'winrt/winrt_interfaces.dart';
 
 /// Converts a WinRT battery report into a [BatteryInfo].
 ///
-/// The report gives capacities in milliwatt-hours rather than the four coarse
-/// levels of the legacy XInput API, hence a real percentage over USB too.
+/// The report speaks in milliwatt-hours, but its precision depends on the
+/// driver behind it: see `BatteryCorrector` for the Xbox cases.
 class BatteryReportConverter {
   const BatteryReportConverter();
 

@@ -6,6 +6,7 @@ import '../ffi/devquery_bindings.dart';
 import '../ffi/hresult.dart';
 import 'device_property_key.dart';
 import 'device_query_filter.dart';
+import 'native_query_arguments.dart';
 
 /// A live Windows device query (`DevCreateObjectQuery`), the native engine
 /// behind `DeviceWatcher`: Windows calls back whenever an object starts or
@@ -41,14 +42,19 @@ class DeviceQuery {
               onChanged(),
         );
 
+    final arguments = NativeQueryArguments.write(
+      properties: watchedProperties,
+      filters: filters,
+      memory: memory,
+    );
     final handle = memory<Pointer<Void>>();
     final hresult = DevQueryApi.devCreateObjectQuery(
       objectType,
       DevQueryFlags.updateResults,
-      watchedProperties.length,
-      _writeWatchedProperties(memory),
-      filters.length,
-      _writeFilters(memory),
+      arguments.propertyCount,
+      arguments.properties,
+      arguments.filterCount,
+      arguments.filters,
       DevQueryForwarder.callback,
       callback.nativeFunction.cast(),
       handle,
@@ -72,23 +78,5 @@ class DeviceQuery {
     _callback = null;
     _memory?.releaseAll();
     _memory = null;
-  }
-
-  Pointer<DevPropCompKey> _writeWatchedProperties(Allocator memory) {
-    if (watchedProperties.isEmpty) return nullptr;
-    final keys = memory<DevPropCompKey>(watchedProperties.length);
-    for (final (index, key) in watchedProperties.indexed) {
-      key.writeTo(keys[index].key);
-    }
-    return keys;
-  }
-
-  Pointer<DevPropFilterExpression> _writeFilters(Allocator memory) {
-    if (filters.isEmpty) return nullptr;
-    final expressions = memory<DevPropFilterExpression>(filters.length);
-    for (final (index, filter) in filters.indexed) {
-      filter.writeTo(expressions[index], memory);
-    }
-    return expressions;
   }
 }

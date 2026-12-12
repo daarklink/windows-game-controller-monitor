@@ -27,6 +27,20 @@ const xboxOverBluetooth = GameController(
   battery: BatteryUnknown(),
 );
 
+const xboxChargingOverUsb = GameController(
+  id: 'xbox-usb',
+  model: ControllerModel(
+    family: ControllerFamily.xbox,
+    name: 'Xbox Series X|S',
+  ),
+  connectionType: ConnectionType.usb,
+  battery: BatteryLevel(
+    percent: 100,
+    chargeState: ChargeState.charging,
+    accuracy: BatteryAccuracy.approximate,
+  ),
+);
+
 void main() {
   late ControllersViewModel viewModel;
 
@@ -80,5 +94,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Aucune manette détectée'), findsOneWidget);
+  });
+
+  testWidgets('flags an approximate level', (tester) async {
+    await pumpDashboard(tester);
+    viewModel.onControllerConnected(xboxChargingOverUsb);
+    await tester.pumpAndSettle();
+
+    expect(find.text('≈ 100 %'), findsOneWidget);
+    expect(find.text('Niveau approximatif'), findsOneWidget);
   });
 }

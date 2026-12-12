@@ -9,6 +9,7 @@ final class ControllerConnection {
   const ControllerConnection({
     required this.id,
     required this.vendorId,
+    required this.productId,
     required this.model,
     required this.type,
     required this.battery,
@@ -17,7 +18,17 @@ final class ControllerConnection {
   /// Stable for this controller on this transport, on this computer.
   final String id;
   final int vendorId;
+  final int productId;
   final ControllerModel model;
   final ConnectionType type;
   final BatteryInfo battery;
+
+  ControllerConnection withBattery(BatteryInfo battery) => ControllerConnection(
+    id: id,
+    vendorId: vendorId,
+    productId: productId,
+    model: model,
+    type: type,
+    battery: battery,
+  );
 }

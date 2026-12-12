@@ -29,6 +29,7 @@ class RawGameControllerMapper {
     return ControllerConnection(
       id: id.isEmpty ? fallbackId : id,
       vendorId: vendorId,
+      productId: productId,
       model: catalog.identify(
         vendorId: vendorId,
         productId: productId,

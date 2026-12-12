@@ -36,6 +36,8 @@ flowchart TB
 
     subgraph Win["lib/core/windows : FFI"]
         WinPlatform["WindowsControllerPlatform"]
+        Corrected["CorrectedBatterySource<br/>+ BatteryCorrector"]
+        BtReader["BluetoothBatteryReader<br/>(DevGetObjects)"]
         Source["WgiControllerSource"]
         Mapper["RawGameControllerMapper"]
         Signals["WindowsChangeSignals<br/>(DeviceQuery)"]
@@ -57,7 +59,8 @@ flowchart TB
     VM --> Page
     Monitor --> Platform
     WinPlatform -. implémente .-> Platform
-    WinPlatform --> Source --> Mapper
+    WinPlatform --> Corrected --> Source --> Mapper
+    Corrected --> BtReader --> DQ
     WinPlatform --> Signals
     Source -- "vtables COM" --> WGI
     Signals --> DQ
@@ -74,7 +77,7 @@ sequenceDiagram
     participant Sig as DeviceQuerySignal
     participant Sch as RefreshScheduler
     participant Mon as ControllerMonitor
-    participant WGI as WgiControllerSource
+    participant WGI as CorrectedBatterySource
     participant Reg as ControllerRegistry
     participant VM as ControllersViewModel
 
@@ -83,7 +86,8 @@ sequenceDiagram
     Note over Sch: 300 ms pour regrouper une rafale,<br/>puis confirmation à +2 s
     Sch->>Mon: refresh
     Mon->>WGI: readConnections()
-    WGI-->>Mon: connexions + BatteryReport
+    Note over WGI: liste WGI, puis niveau GATT<br/>lu dans la propriété Bluetooth
+    WGI-->>Mon: connexions corrigées
     Mon->>Reg: apply(snapshot)
     Reg->>Reg: ControllerDiff : rien n'a changé ? silence
     Reg->>VM: onControllerUpdated(manette)
@@ -125,6 +129,10 @@ sequenceDiagram
 | `ConnectionTypeResolver` | Distinguer USB, Bluetooth et adaptateur Xbox Wireless |
 | `RawGameControllerMapper` | Traduire une manette WGI en `ControllerConnection` |
 | `WgiControllerSource` | Lister les manettes via Windows.Gaming.Input |
+| `devquery/DeviceObjects`, `DeviceObject` | Lecture ponctuelle de propriétés de périphériques (`DevGetObjects`) |
+| `battery/BluetoothBatteryReader` | Lire les niveaux GATT que Windows stocke pour les périphériques Bluetooth |
+| `battery/BatteryCorrector` | Corriger les niveaux Xbox : mesure GATT en Bluetooth, dernière mesure ou niveau approximatif en USB |
+| `battery/CorrectedBatterySource` | Décorer la source WGI avec ces corrections |
 | `devquery/DeviceQuery` | Requête de périphériques « vivante », utilisée comme signal |
 | `signals/WindowsChangeSignals` | Les deux signaux utiles : arrivée de manettes, batterie Bluetooth |
 | `WindowsControllerPlatform` | Assembler le tout derrière `ControllerPlatform` |
@@ -163,6 +171,7 @@ game_controller_monitor/
 │       ├── platform/           contrat ControllerPlatform
 │       ├── state/
 │       └── windows/            implémentation Windows (FFI)
+│           ├── battery/
 │           ├── devquery/
 │           ├── ffi/
 │           ├── signals/

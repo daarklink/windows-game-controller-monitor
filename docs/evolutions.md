@@ -32,9 +32,14 @@ WGI ne renvoie généralement pas de rapport de batterie pour la DualShock 4, la
 - **Lien déterministe** : le service GATT *Device Information* (`0x180A`) des manettes Xbox en Bluetooth LE expose peut-être le numéro de série, que l'USB fournit aussi (`USB\VID_045E&PID_0B12\<numéro de série>`). À vérifier, puis lire via `Windows.Devices.Bluetooth.GenericAttributeProfile`.
 - **Période de grâce** : lors d'une bascule, la carte disparaît puis réapparaît (même identifiant) une à deux secondes plus tard. Retarder la publication d'une déconnexion de quelques secondes éviterait ce clignotement.
 
-## Batterie Bluetooth sans passer par WGI
+## Niveau exact en USB pendant la recharge
 
-La propriété PnP `{104EA319-…} 2` contient directement le pourcentage Bluetooth. Elle sert aujourd'hui de signal ; elle pourrait aussi servir de valeur de repli quand WGI ne renvoie rien, en rapprochant le périphérique Bluetooth de la manette WGI (identifiants VID/PID présents dans l'identifiant d'instance des enfants `BTHLEDevice`).
+En USB, le protocole GIP ne transmet que quatre paliers (voir choix techniques, section 4) : pendant une recharge, l'application affiche un niveau approximatif. Pistes :
+
+- estimer la progression à partir de la dernière mesure Bluetooth, du temps écoulé et d'une vitesse de charge typique du kit Play & Charge, en bornant le résultat par le palier GIP ;
+- vérifier si GameInput, l'API qui succède à WGI, expose un niveau plus fin sur les versions récentes de Windows.
+
+Le rapprochement « dernière mesure Bluetooth » se fait par modèle : avec plusieurs manettes identiques appairées, il faudrait le lien déterministe décrit plus haut.
 
 ## Fonctionnalités
 

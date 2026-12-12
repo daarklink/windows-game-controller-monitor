@@ -1,9 +1,10 @@
-import '../ffi/devquery_bindings.dart';
+import '../ffi/devprop_types.dart';
 
 /// A `DEVPROPKEY`: property set GUID plus property id.
 final class DevicePropertyKey {
   const DevicePropertyKey(this.formatId, this.propertyId);
 
+  /// Lowercase canonical GUID.
   final String formatId;
   final int propertyId;
 
@@ -11,6 +12,19 @@ final class DevicePropertyKey {
     target.formatId.setFrom(formatId);
     target.propertyId = propertyId;
   }
+
+  bool matches(DevPropKey native) =>
+      native.propertyId == propertyId &&
+      native.formatId.toCanonicalString() == formatId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DevicePropertyKey &&
+      other.formatId == formatId &&
+      other.propertyId == propertyId;
+
+  @override
+  int get hashCode => Object.hash(formatId, propertyId);
 }
 
 abstract final class DevicePropertyKeys {
@@ -24,8 +38,19 @@ abstract final class DevicePropertyKeys {
     4,
   );
 
-  /// Battery percentage Windows keeps up to date for Bluetooth devices, the
-  /// one shown in Settings. Not named in the public SDK headers.
+  static const children = DevicePropertyKey(
+    '4340a6c5-93fa-4706-972c-7b648008a5a7',
+    9,
+  );
+
+  /// Undocumented: false while a paired Bluetooth device is switched off.
+  static const isConnected = DevicePropertyKey(
+    '83da6326-97a6-4088-9453-a1923f573b29',
+    15,
+  );
+
+  /// Battery percentage Windows reads from the GATT Battery Service of
+  /// Bluetooth devices, the one shown in Settings. Not named in the SDK.
   static const bluetoothBatteryLevel = DevicePropertyKey(
     '104ea319-6ee2-4701-bd47-8ddbf425bbe5',
     2,
