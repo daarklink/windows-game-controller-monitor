@@ -1,8 +1,11 @@
 # windows-game-controller-monitor
+<img width="1266" height="713" alt="Capture d&#39;écran 2026-12-12 235202" src="https://github.com/user-attachments/assets/99ac2003-dda2-46f9-94d7-96eb2b0f1c55" />
+<img width="1266" height="713" alt="Capture d&#39;écran 2026-12-12 235127" src="https://github.com/user-attachments/assets/4e965234-ad75-4355-9070-4d9d0b045f10" />
+
 
 ## A propos
 
-Application Flutter pour Windows qui affiche, sous forme de cartes, le niveau de batterie des manettes connectées en USB, en Bluetooth ou via l'adaptateur Xbox Wireless. Elle s'appuie sur Windows.Gaming.Input et DevQuery, appelées en FFI depuis Dart.
+Application Flutter pour Windows qui affiche, sous forme de cartes, le niveau de batterie des manettes connectées en USB, en Bluetooth ou via l'adaptateur Xbox Wireless. Elle permet aussi d'afficher dans la barre des tâches, une icône pour suivre la batterie restante en temps réelle. Elle s'appuie sur Windows.Gaming.Input et DevQuery, appelées en FFI depuis Dart.
 
 Ses réglages (estimation de la batterie Xbox en USB, démarrage avec Windows, icône de notification) sont enregistrés dans `%APPDATA%\GameControllerMonitor\preferences.json`, et un installateur Inno Setup est prêt pour l'installer dans Programmes.
 
