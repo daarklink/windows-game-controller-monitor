@@ -13,6 +13,36 @@ Ses réglages (estimation de la batterie Xbox en USB, démarrage avec Windows, i
 - Documentation : [`docs/`](docs/README.md)
 
 ## Fonctionnalités 
+| Fonctionnalité | État | Détail |
+|---|---|---|
+| Liste des manettes connectées (cartes) | ✅ Fait | Logo de la marque, modèle, badge de connexion avec infobulle, niveau de batterie avec jauge |
+| Détection Xbox, PlayStation, Switch, autres | ✅ Fait | Identification par identifiants USB/HID ; icône générique pour Nintendo (pas de logo libre) |
+| Connexion USB et Bluetooth | ✅ Fait | Vérifié sur une manette Xbox Series |
+| Adaptateur Xbox Wireless | 🟡 Partiel | Pris en charge dans le code, pas encore testé sur le matériel |
+| Batterie Xbox en Bluetooth | ✅ Fait | Mesure GATT, celle des Paramètres Windows, au lieu du faux 10 % de Windows.Gaming.Input |
+| Batterie Xbox en USB | ✅ Fait | Dernière mesure Bluetooth quand la manette ne se recharge pas, sinon niveau approximatif (4 paliers) |
+| Batterie Xbox en USB pendant la recharge | 🟡 Partiel | Niveau approximatif seulement : le protocole USB ne transmet que 4 paliers |
+| Batterie PlayStation et Switch | ⬜ À faire | Windows ne fournit pas le niveau ; à lire dans les rapports HID de chaque modèle |
+| Lien USB ⇄ Bluetooth d'une même manette | 🟡 Partiel | Déduit au changement de connexion (fenêtre de 15 s) ; liens non conservés au redémarrage |
+| Mise à jour sur événements, sans balayage | ✅ Fait | Notifications système (DevQuery) ; vérification toutes les minutes seulement pour l'USB et l'adaptateur |
+| Pas de surveillance fenêtre réduite | ✅ Fait | Sauf quand l'icône de notification est active, puisqu'elle affiche les niveaux |
+| Page Paramètres | ✅ Fait | Fichier JSON dans `%APPDATA%\GameControllerMonitor`, documenté ; lien vers le fichier dans l'Explorateur |
+| Réglage de l'estimation USB Xbox | ✅ Fait | Désactivé : niveau approximatif transmis par la manette |
+| Démarrer avec Windows | ✅ Fait | Lancement en arrière-plan, sans fenêtre ni bouton dans la barre des tâches |
+| Icône de notification par manette | ✅ Fait | Batterie remplie avec pourcentage, infobulle, menu Ouvrir / Quitter ; icône de l'application sans manette. Vérifié sans manette connectée, à confirmer avec une vraie manette |
+| Fermeture vers la zone de notification | ✅ Fait | La croix range l'application ; « Quitter » dans le menu de l'icône la ferme |
+| Instance unique | ✅ Fait | Relancer l'application ramène la fenêtre existante |
+| Icône de l'application | ✅ Fait | Exécutable, fenêtre et installateur |
+| Installateur (Programmes) | 🟡 Partiel | Script Inno Setup prêt ; correction du runtime Visual C++ à valider en relançant la compilation |
+| Avertissement de batterie faible | ⬜ À faire | Notification Windows sous un seuil configurable dans les Paramètres |
+| Message d'aide Windows 11 | ⬜ À faire | Expliquer au premier lancement comment épingler les icônes, que Windows 11 range dans le menu masqué |
+| Détail par manette dans le menu de l'icône | ⬜ À faire | Modèle, connexion et précision de la mesure dans le menu contextuel |
+| Historique et autonomie restante | ⬜ À faire | Estimation à partir de l'évolution du niveau |
+| Liens USB ⇄ Bluetooth conservés | ⬜ À faire | Les enregistrer dans AppData, à côté des préférences |
+| Signature de l'exécutable | ⬜ À faire | Évite l'avertissement SmartScreen au premier lancement de l'installateur |
+| Version Linux | ⬜ À faire | Prévue dans l'architecture : `lib/core/linux`, lecture via `/sys/class/power_supply` et udev |
+
+Légende : ✅ fait, 🟡 partiel, ⬜ à faire.
 
 ## Installation
 ### Méthode automatique
