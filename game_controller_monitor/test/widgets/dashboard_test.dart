@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game_controller_monitor/core/models/battery_info.dart';
+import 'package:game_controller_monitor/core/models/connection_type.dart';
+import 'package:game_controller_monitor/core/models/controller_model.dart';
+import 'package:game_controller_monitor/core/models/game_controller.dart';
+import 'package:game_controller_monitor/presentation/controllers_view_model.dart';
+import 'package:game_controller_monitor/widgets/dashboard_page.dart';
+
+const dualSenseOverUsb = GameController(
+  id: 'ds',
+  model: ControllerModel(
+    family: ControllerFamily.playstation,
+    name: 'DualSense',
+  ),
+  connectionType: ConnectionType.usb,
+  battery: BatteryLevel(percent: 42, chargeState: ChargeState.charging),
+);
+
+const xboxOverBluetooth = GameController(
+  id: 'xbox',
+  model: ControllerModel(
+    family: ControllerFamily.xbox,
+    name: 'Xbox Series X|S',
+  ),
+  connectionType: ConnectionType.bluetooth,
+  battery: BatteryUnknown(),
+);
+
+void main() {
+  late ControllersViewModel viewModel;
+
+  setUp(() => viewModel = ControllersViewModel());
+
+  Future<void> pumpDashboard(WidgetTester tester) =>
+      tester.pumpWidget(MaterialApp(home: DashboardPage(viewModel: viewModel)));
+
+  testWidgets('invites to connect a controller when none is present', (
+    tester,
+  ) async {
+    await pumpDashboard(tester);
+
+    expect(find.text('Aucune manette détectée'), findsOneWidget);
+  });
+
+  testWidgets('shows one card per controller with brand and battery', (
+    tester,
+  ) async {
+    await pumpDashboard(tester);
+
+    viewModel
+      ..onControllerConnected(dualSenseOverUsb)
+      ..onControllerConnected(xboxOverBluetooth);
+    await tester.pumpAndSettle();
+
+    expect(find.text('PLAYSTATION'), findsOneWidget);
+    expect(find.text('DualSense'), findsOneWidget);
+    expect(find.text('42 %'), findsOneWidget);
+    expect(find.text('En charge'), findsOneWidget);
+    expect(find.text('XBOX'), findsOneWidget);
+    expect(find.text('Niveau de batterie non communiqué'), findsOneWidget);
+  });
+
+  testWidgets('explains the connection in a tooltip', (tester) async {
+    await pumpDashboard(tester);
+    viewModel.onControllerConnected(xboxOverBluetooth);
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Connectée en Bluetooth (sans fil)'), findsOneWidget);
+  });
+
+  testWidgets('removes the card when the controller disconnects', (
+    tester,
+  ) async {
+    await pumpDashboard(tester);
+    viewModel.onControllerConnected(xboxOverBluetooth);
+    await tester.pumpAndSettle();
+
+    viewModel.onControllerDisconnected(xboxOverBluetooth);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aucune manette détectée'), findsOneWidget);
+  });
+}
