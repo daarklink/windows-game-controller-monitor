@@ -1,4 +1,7 @@
 # windows-game-controller-monitor
+<img width="1266" height="713" alt="Capture d&#39;écran 2026-12-12 235202" src="https://github.com/user-attachments/assets/99ac2003-dda2-46f9-94d7-96eb2b0f1c55" />
+<img width="1266" height="713" alt="Capture d&#39;écran 2026-12-12 235127" src="https://github.com/user-attachments/assets/4e965234-ad75-4355-9070-4d9d0b045f10" />
+
 
 ## A propos
 
