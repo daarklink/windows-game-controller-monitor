@@ -4,13 +4,7 @@
 
 L'installateur est préparé avec [Inno Setup 6](https://jrsoftware.org/isinfo.php). Il est gratuit, produit un seul `setup.exe` et gère les raccourcis, la désinstallation et la page « Applications installées » de Windows.
 
-```powershell
-winget install JRSoftware.InnoSetup      # une seule fois
-cd game_controller_monitor
-.\installer\build_installer.ps1
-```
-
-Le script compile la version *release*, lit la version dans `pubspec.yaml` et produit `build\installer\GameControllerMonitor-<version>-setup.exe`.
+Pour le produire (`build\installer\GameControllerMonitor-<version>-setup.exe`), voir [compilation.md](compilation.md).
 
 Ce que fait l'installateur (`installer/GameControllerMonitor.iss`) :
 

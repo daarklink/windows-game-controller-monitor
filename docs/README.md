@@ -3,6 +3,7 @@
 - [Architecture](architecture.md) : couches, schémas, responsabilités de chaque classe, arborescence.
 - [Choix techniques](choix-techniques.md) : API Windows utilisées, pattern observer piloté par événements, lien USB ⇄ Bluetooth, logos.
 - [Préférences](preferences.md) : emplacement et format du fichier `preferences.json`, classes associées.
+- [Compilation](compilation.md) : compiler l'application et produire l'installateur, gérer la version.
 - [Installation](installation.md) : installateur Inno Setup, démarrage avec Windows, lancement en arrière-plan.
 - [Évolutions](evolutions.md) : icône de notification, version Linux, améliorations prévues.
 

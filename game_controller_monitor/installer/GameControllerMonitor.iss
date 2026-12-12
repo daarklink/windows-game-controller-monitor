@@ -11,8 +11,15 @@
 
 #define AppName "Game Controller Monitor"
 ; Visual C++ runtime of the build machine, needed by Flutter and by
-; devquery_forwarder.dll; installed next to the executable.
-#define VcRuntimeDir GetEnv("SystemRoot") + "\System32"
+; devquery_forwarder.dll; installed next to the executable. The app is 64-bit
+; but ISCC.exe is 32-bit: Windows redirects its System32 to SysWOW64, which
+; holds the 32-bit DLLs and no vcruntime140_1.dll. Sysnative, only visible to
+; 32-bit processes, is the real 64-bit System32.
+#if DirExists(GetEnv("SystemRoot") + "\Sysnative")
+  #define VcRuntimeDir GetEnv("SystemRoot") + "\Sysnative"
+#else
+  #define VcRuntimeDir GetEnv("SystemRoot") + "\System32"
+#endif
 #define AppExeName "GameControllerMonitor.exe"
 #define StartupValueName "GameControllerMonitor"
 
