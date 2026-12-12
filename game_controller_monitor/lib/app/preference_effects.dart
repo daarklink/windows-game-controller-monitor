@@ -28,6 +28,10 @@ abstract final class PreferenceEffects {
         'Start-up registration',
         enabled ? startup.enable : startup.disable,
       ),
+      applyAtStart: (enabled) => _logFailure(
+        'Start-up registration',
+        enabled ? startup.repair : startup.disable,
+      ),
     ),
     PreferenceBinding(
       preferences,

@@ -39,8 +39,10 @@ class SettingsPage extends StatelessWidget {
                   PreferenceCheckbox(
                     title: 'Démarrer avec Windows',
                     description:
-                        "Lance l'application réduite, en arrière-plan, à "
-                        "l'ouverture de la session.",
+                        "Lance l'application en arrière-plan à l'ouverture "
+                        "de la session : dans la zone de notification si "
+                        "l'icône est activée, sinon réduite dans la barre des "
+                        'tâches.',
                     value: values.launchAtStartup,
                     onChanged: viewModel.setLaunchAtStartup,
                   ),
@@ -50,10 +52,12 @@ class SettingsPage extends StatelessWidget {
                 title: 'Zone de notification',
                 children: [
                   PreferenceCheckbox(
-                    title: 'Afficher une icône dans la zone de notification',
+                    title: 'Afficher les manettes dans la zone de notification',
                     description:
-                        "Bientôt disponible : le réglage est déjà enregistré "
-                        "et sera appliqué par l'icône.",
+                        'Une icône par manette, avec son niveau de batterie. '
+                        "Fermer la fenêtre la range alors dans cette zone ; "
+                        "« Quitter » dans le menu de l'icône ferme "
+                        "l'application.",
                     value: values.trayIconEnabled,
                     onChanged: viewModel.setTrayIconEnabled,
                   ),

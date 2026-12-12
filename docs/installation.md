@@ -42,16 +42,27 @@ HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run
 ```
 
 - C'est la liste de démarrage propre à l'utilisateur. Elle ne demande aucun droit administrateur et apparaît dans l'onglet « Démarrage » du Gestionnaire des tâches, où l'utilisateur peut la désactiver.
-- Elle est écrite en FFI (`RegSetKeyValueW` / `RegDeleteKeyValueW`, `advapi32.dll`) par `WindowsStartupRegistration`.
-- Elle est réappliquée à chaque lancement : si l'application a été déplacée ou réinstallée ailleurs, l'entrée pointe de nouveau vers le bon exécutable.
-- En développement, l'entrée pointe vers l'exécutable de `build\…\Debug` qui l'a créée.
+- Elle est lue et écrite en FFI (`RegGetValueW` / `RegSetKeyValueW` / `RegDeleteKeyValueW`, `advapi32.dll`) par `WindowsStartupRegistration`.
+- Cocher la case enregistre l'exécutable en cours.
+- Au lancement, l'entrée n'est réécrite que si elle manque ou si son exécutable n'existe plus (application désinstallée puis réinstallée ailleurs). Ainsi, lancer un build de développement ne détourne pas l'entrée de la version installée, alors que les deux partagent le même fichier de préférences.
 
 ### Lancement en arrière-plan (`--background`)
 
 1. Le runner natif (`windows/runner/main.cpp`) détecte l'argument et **n'affiche pas** la fenêtre après la première image.
 2. `main.dart` lit l'argument (`LaunchOptions`) et applique `BackgroundStart` :
-   - icône de notification active : la fenêtre reste masquée, l'icône permettra de l'ouvrir ;
+   - icône de notification active (par défaut) : la fenêtre reste masquée, sans bouton dans la barre des tâches. Seules les icônes de la zone de notification apparaissent ;
    - sinon : la fenêtre est réduite dans la barre des tâches, sans prendre le focus. Une fenêtre masquée sans icône serait inaccessible.
-3. **Aucune surveillance tant que l'utilisateur n'a pas ouvert la fenêtre.** Pour une fenêtre démarrée réduite, l'intégration Windows de Flutter signale l'état `inactive`, comme si elle était affichée. `WindowVisibilityBinding` ignore donc les états jusqu'au premier `resumed`, c'est-à-dire jusqu'à ce que la fenêtre reçoive le focus. Ce comportement a été vérifié sur le système : fenêtre réduite, aucune requête DevQuery ouverte.
+3. Sans icône, **aucune surveillance tant que l'utilisateur n'a pas ouvert la fenêtre.** Pour une fenêtre démarrée réduite, l'intégration Windows de Flutter signale l'état `inactive`, comme si elle était affichée. `WindowVisibilityBinding` ignore donc les états jusqu'au premier `resumed`, c'est-à-dire jusqu'à ce que la fenêtre reçoive le focus. Avec l'icône, la surveillance tourne dès le lancement, puisque l'icône affiche les niveaux.
 
-La fenêtre est pilotée par `WindowsAppWindow` (`user32.dll` : `FindWindowExW` filtré sur le processus courant, `ShowWindow`), derrière l'interface `AppWindow` que l'icône de notification réutilisera pour masquer et restaurer la fenêtre.
+La fenêtre est pilotée par `WindowsAppWindow` (`user32.dll` : `FindWindowExW` filtré sur le processus courant, `ShowWindow`), derrière l'interface `AppWindow`.
+
+## Une seule instance
+
+Le runner (`windows/runner/single_instance.cpp`) crée un mutex nommé d'après le chemin de l'exécutable. Si l'application tourne déjà, par exemple lancée à l'ouverture de session et rangée dans la zone de notification :
+
+- un lancement normal (menu Démarrer, raccourci) demande à l'instance en cours d'afficher sa fenêtre, puis s'arrête ;
+- un lancement `--background` s'arrête simplement.
+
+Le mutex dépend du chemin : un build de développement et la version installée peuvent donc tourner en même temps.
+
+Un second mutex, de nom fixe (`GameControllerMonitorRunning`), sert à l'installateur (`AppMutex`). Comme fermer la fenêtre ne fait que la masquer, une mise à jour demande d'abord de quitter l'application depuis le menu de son icône.

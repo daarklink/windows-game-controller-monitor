@@ -82,7 +82,7 @@ Le rapprochement USB ⇄ Bluetooth se fait par nom de modèle, car Microsoft att
 
 Exception : lancée en arrière-plan à l'ouverture de session, la fenêtre démarre réduite, mais Flutter la signale `inactive`, comme une fenêtre affichée. La surveillance attend alors le premier `resumed`, quand l'utilisateur ouvre la fenêtre (voir [installation.md](installation.md)).
 
-`MonitoringDemand` compte des **raisons** plutôt qu'un booléen : c'est ce qui permettra à l'icône de notification de maintenir la surveillance fenêtre réduite (voir [evolutions.md](evolutions.md)).
+`MonitoringDemand` compte des **raisons** plutôt qu'un booléen : l'icône de notification tient sa propre raison (`trayIcon`), qui maintient la surveillance quand la fenêtre est masquée (section 11). Sans icône, la règle ci-dessus s'applique telle quelle.
 
 ## 6. Relier la même manette en USB et en Bluetooth
 
@@ -132,4 +132,24 @@ Simple Icons (CC0) a retiré les logos Xbox et Nintendo à la demande de leurs p
 - **JSON dans `%APPDATA%\GameControllerMonitor`**, pour rester compatible avec une installation dans `Program Files`. Le format, les règles de lecture et d'évolution sont décrits dans [preferences.md](preferences.md).
 - **Enregistrer, puis appliquer.** Chaque changement est écrit immédiatement, puis les écouteurs sont notifiés. Les effets sur le système (clé de démarrage, icône, rafraîchissement) sont regroupés dans `PreferenceEffects` sous forme de `PreferenceBinding`. Chaque liaison applique son réglage au démarrage, ce qui corrige un état qui aurait divergé (exécutable déplacé, entrée supprimée), puis à chaque changement de sa valeur uniquement.
 - **Démarrage avec Windows par la clé `Run` de l'utilisateur**, plutôt qu'une tâche planifiée ou un raccourci dans le dossier Démarrage : pas de droits administrateur, visible et désactivable depuis le Gestionnaire des tâches, deux appels FFI. Le détail est dans [installation.md](installation.md).
-- **Icône de notification** : le réglage est enregistré et relié à un `TrayIcon` dont l'implémentation est vide pour l'instant (`UnavailableTrayIcon`). Brancher la vraie icône ne demandera que de remplacer cette classe dans `AppServices`.
+- **Icône de notification** : le réglage `trayIconEnabled` est relié à `TrayIcon.show()` / `hide()` (section 11).
+
+## 11. Icône de notification
+
+**Une icône par manette**, avec une batterie remplie selon le niveau et le pourcentage dessiné à côté. Sans manette, c'est l'icône de l'application, en version claire ou sombre selon la barre des tâches. L'infobulle donne le modèle, le niveau, l'état de charge, la précision et la connexion.
+
+**Un hôte natif plutôt qu'un paquet.** `tray_manager` et `system_tray` ne gèrent qu'une seule icône. Surtout, les clics, le menu contextuel (`TrackPopupMenuEx`, une boucle modale) et l'interception de la fermeture doivent s'exécuter sur le thread de la fenêtre et répondre de façon synchrone, ce que Dart ne peut pas garantir. Le partage des rôles :
+
+| Côté | Rôle |
+|---|---|
+| Dart (`NotificationAreaTrayIcon`) | Quelles icônes afficher (`TrayEntries`), les dessiner (`BatteryIconPainter`), tenir la surveillance |
+| Canal `game_controller_monitor/notify_icons` | `style` (taille et thème attendus), `setIcons` (la liste complète), `setHideOnClose` ; en retour `styleChanged` |
+| C++ (`windows/runner/notify_icon_host.cpp`) | `Shell_NotifyIconW`, clic (ouvrir la fenêtre), menu (Ouvrir, Quitter), fermeture vers la zone de notification, redémarrage d'Explorer (`TaskbarCreated`) |
+
+**Des emplacements stables.** L'icône à la position *i* garde toujours l'identifiant *i + 1*. Windows mémorise par identifiant si l'utilisateur a choisi d'afficher l'icône sur la barre des tâches ou dans le menu masqué : ce choix reste valable quelle que soit la manette affichée.
+
+**Dessin.** Les icônes sont dessinées en Dart (`dart:ui`) à la taille exacte de la zone de notification (16 px à 100 %, 24 px à 150 %), alignées sur les pixels, puis converties en `HICON` (DIB 32 bits avec alpha). Une icône réduite à partir d'une grande image rendrait les chiffres illisibles. Le texte prend toute la place disponible : « 100 » est donc écrit plus petit que « 88 ». La couleur suit les seuils de la jauge des cartes, et le contour et les chiffres suivent le thème de la barre des tâches, redessinés quand il change (`WM_SETTINGCHANGE`).
+
+**Fermer range l'application.** Avec l'icône, la croix masque la fenêtre (sans bouton dans la barre des tâches) et l'application se quitte par le menu de l'icône. La surveillance continue alors, puisque les icônes affichent des niveaux à jour. Elle reste pilotée par les événements, comme décrit en section 3. Sans icône, la croix quitte l'application, comme avant.
+
+**Une seule instance** (voir [installation.md](installation.md)). Sans cela, l'instance lancée à l'ouverture de session et celle ouverte depuis le menu Démarrer coexisteraient, chacune avec ses icônes.

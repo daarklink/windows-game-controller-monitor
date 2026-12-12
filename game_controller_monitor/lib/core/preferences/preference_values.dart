@@ -4,7 +4,7 @@ final class PreferenceValues {
   const PreferenceValues({
     this.estimateXboxUsbBattery = true,
     this.launchAtStartup = false,
-    this.trayIconEnabled = false,
+    this.trayIconEnabled = true,
   });
 
   /// Over USB, show the last Bluetooth measurement of an Xbox pad rather
@@ -14,6 +14,8 @@ final class PreferenceValues {
   /// Start with the Windows session, in the background.
   final bool launchAtStartup;
 
+  /// One icon per controller in the notification area; closing the window
+  /// then hides it there instead of quitting.
   final bool trayIconEnabled;
 
   PreferenceValues copyWith({

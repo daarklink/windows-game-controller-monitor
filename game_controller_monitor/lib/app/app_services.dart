@@ -11,9 +11,6 @@ import 'preference_effects.dart';
 import 'tray/tray_icon.dart';
 
 /// Composition root: creates the long-lived services and wires them.
-///
-/// The real tray icon will replace [UnavailableTrayIcon] here, observe
-/// `monitor.registry` and hold a [MonitoringReason.trayIcon] demand.
 class AppServices {
   AppServices._({
     required this.preferences,
@@ -30,14 +27,15 @@ class AppServices {
     final file = preferencesFile();
     final preferences = await Preferences.load(JsonFilePreferencesStore(file));
     final monitor = ControllerMonitor(createControllerPlatform(preferences));
-    final tray = UnavailableTrayIcon();
+    final demand = MonitoringDemand(monitor);
     final controllers = ControllersViewModel();
     monitor.registry.addObserver(controllers);
+    final tray = createTrayIcon(controllers: controllers, demand: demand);
 
     return AppServices._(
       preferences: preferences,
       monitor: monitor,
-      demand: MonitoringDemand(monitor),
+      demand: demand,
       window: createAppWindow(),
       tray: tray,
       controllers: controllers,

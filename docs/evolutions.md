@@ -1,17 +1,13 @@
 # Points à faire évoluer
 
-## Icône dans la barre des tâches (zone de notification)
+## Zone de notification
 
-Le terrain est préparé :
+L'icône par manette est en place (voir choix techniques, section 11). Pistes :
 
-- **La surveillance ne dépend pas de la fenêtre.** `MonitoringDemand` démarre le moniteur tant qu'au moins une raison est active. L'icône tiendra `MonitoringReason.trayIcon` pendant qu'elle a besoin de niveaux à jour (infobulle, alerte de batterie faible) et le relâchera sinon.
-- **Plusieurs observateurs sont possibles.** Un `TrayBatteryPresenter` implémentera `ControllerObserver` et s'abonnera à `monitor.registry`. Grâce au rejeu de `ControllerRegistry.addObserver`, il reçoit immédiatement les manettes déjà connectées, même s'il est créé après la fenêtre.
-- **Le point de branchement est identifié** : `AppServices.create()` crée un `UnavailableTrayIcon`, qu'il suffira de remplacer par une implémentation de `TrayIcon` (`app/tray/tray_icon.dart`).
-- **Le réglage existe** : `trayIconEnabled` est enregistré dans le fichier de préférences et déjà relié à `TrayIcon.show()` / `hide()` par `PreferenceEffects`.
-- **Les icônes sont prêtes** : `icons/tray-theme-clair.ico` et `icons/tray-theme-sombre.ico` (16 à 48 px), déclarées comme assets dans `pubspec.yaml`, donc copiées dans `data/flutter_assets/icons/`. Choisir celle qui correspond au thème de la barre des tâches (valeur `SystemUsesLightTheme` de `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`).
-- **La fenêtre est pilotable** : `AppWindow` (`hide()`, `restore()`) servira à masquer la fenêtre et à la rouvrir depuis l'icône. Au lancement à l'ouverture de session, `BackgroundStart` masque déjà la fenêtre dès que `TrayIcon.isShown` est vrai.
-
-Reste à faire : implémenter `TrayIcon` (`Shell_NotifyIcon` en FFI, ou un paquet comme `tray_manager`), intercepter la fermeture de la fenêtre pour la masquer au lieu de quitter quand l'icône est active, et décider si la surveillance continue fenêtre masquée (raison `trayIcon` tenue en permanence) ou seulement à l'ouverture du menu. Une fois l'icône disponible, retirer la mention « Bientôt disponible » de la page Paramètres.
+- **Visibilité sous Windows 11** : une nouvelle icône arrive dans le menu masqué (flèche ˄) tant que l'utilisateur ne l'a pas épinglée (Paramètres > Personnalisation > Barre des tâches > Autres icônes de la barre d'état système). Aucune API publique ne permet de l'épingler. Chaque emplacement garde le même identifiant, le choix n'est donc à faire qu'une fois par emplacement. Un message au premier lancement pourrait l'expliquer.
+- **Menu par manette** : le menu contextuel est le même pour toutes les icônes ; il pourrait afficher le détail de la manette (modèle, connexion, précision de la mesure).
+- **Alerte de batterie faible** : une notification Windows (`NIF_INFO`) sous un seuil, portée par l'icône déjà présente.
+- **Localisation** : les libellés du menu sont en dur dans `windows/runner/notify_icon_host.cpp` ; les passer depuis Dart avec le reste des textes une fois l'application traduite.
 
 ## Version Linux
 

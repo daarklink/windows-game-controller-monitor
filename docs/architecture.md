@@ -19,6 +19,7 @@ flowchart TB
         VM["ControllersViewModel<br/>ChangeNotifier + ControllerObserver"]
         Page["DashboardPage"] --> Grid["ControllerGrid"] --> Card["ControllerCard"]
         Page -- "⚙" --> Settings["SettingsPage<br/>SettingsViewModel"]
+        Tray["NotificationAreaTrayIcon<br/>+ BatteryIconPainter"]
         Card --> Logo["ControllerBrandLogo"]
         Card --> Badge["ConnectionBadge"]
         Card --> Battery["BatteryPanel"]
@@ -54,6 +55,9 @@ flowchart TB
     Settings -- "setXxx()" --> Prefs
     Prefs -. "estimateXboxUsbBattery" .-> Corrected
     WVB -- "require / release" --> Demand
+    Tray -- "require / release (trayIcon)" --> Demand
+    VM --> Tray
+    Tray -- "canal notify_icons" --> Host["NotifyIconHost (C++)<br/>Shell_NotifyIcon"]
     Demand -- "start / stop" --> Monitor
     Monitor --> Scheduler
     Monitor --> Fallback
@@ -119,7 +123,7 @@ sequenceDiagram
 | `monitoring/RefreshScheduler` | Regrouper les rafales de notifications |
 | `monitoring/FallbackRefresh` | Rafraîchissement de secours, seulement quand aucune notification n'existe |
 | `monitoring/ControllerMonitor` | Orchestrer : signaux, lecture, publication |
-| `monitoring/MonitoringDemand` | Démarrer ou arrêter la surveillance selon ses consommateurs (fenêtre, plus tard icône de notification) |
+| `monitoring/MonitoringDemand` | Démarrer ou arrêter la surveillance selon ses consommateurs (fenêtre, icône de notification) |
 | `platform/ControllerPlatform` | Contrat à implémenter par chaque système d'exploitation |
 | `platform/StartupRegistration`, `AppWindow`, `FileRevealer` | Contrats : lancement à l'ouverture de session, fenêtre native, affichage d'un fichier dans le gestionnaire de fichiers |
 | `preferences/Preferences` | API des réglages : lecture, `setXxx()`, notification des changements |
@@ -162,7 +166,12 @@ sequenceDiagram
 | `app/launch_options.dart` | Arguments de lancement (`--background`) |
 | `app/background_start.dart` | Réduire ou masquer la fenêtre lors d'un lancement à l'ouverture de session |
 | `app/preference_effects.dart` | Effets de chaque réglage hors du fichier |
-| `app/tray/tray_icon.dart` | Contrat de l'icône de notification, implémentation vide en attendant |
+| `app/tray/tray_icon.dart` | Contrat : présence dans la zone de notification |
+| `app/tray/notification_area_tray_icon.dart` | Une icône par manette, ou celle de l'application ; tient la surveillance |
+| `app/tray/notify_icon_host.dart`, `method_channel_notify_icon_host.dart` | Contrat de la zone de notification native et son implémentation par canal |
+| `app/tray/tray_app_icon.dart` | Chemin des icônes de l'application (thème clair ou sombre) |
+| `presentation/tray/tray_entries.dart` | Quelles icônes afficher, et le texte de leur infobulle |
+| `presentation/tray/battery_icon_painter.dart` | Dessin d'une batterie remplie et de son pourcentage |
 | `presentation/settings_view_model.dart` | Préférences exposées à la page Paramètres |
 | `presentation/controllers_view_model.dart` | Observateur côté UI, `ChangeNotifier` |
 | `presentation/window_visibility_binding.dart` | Fenêtre réduite : arrêt de la surveillance |
@@ -183,8 +192,9 @@ game_controller_monitor/
 ├── lib/
 │   ├── main.dart
 │   ├── app/                    composition, thème, choix de plateforme, lancement
-│   │   └── tray/               icône de notification (contrat)
+│   │   └── tray/               zone de notification
 │   ├── presentation/           view model, cycle de vie, marques
+│   │   └── tray/               contenu et dessin des icônes de notification
 │   ├── widgets/                widgets regroupés par type
 │   └── core/                   Dart pur
 │       ├── catalog/
@@ -206,12 +216,14 @@ game_controller_monitor/
 │           ├── window/         fenêtre native
 │           └── winrt/
 ├── test/
+│   ├── app/                    icône de notification
 │   ├── core/                   identité, registre, catalogue, moniteur, préférences
 │   ├── fakes/                  doubles de test partagés
+│   ├── presentation/           infobulles et dessin des icônes de notification
 │   └── widgets/                tableau de bord, paramètres, cycle de vie
 ├── icons/                      icône de l'application, icônes de notification (thèmes clair et sombre)
 ├── installer/                  installateur Inno Setup (voir installation.md)
 └── windows/
     ├── devquery_forwarder/     relais natif de 10 lignes (voir choix techniques)
-    └── runner/                 option --background : fenêtre non affichée
+    └── runner/                 option --background, instance unique, zone de notification (notify_icon_host)
 ```

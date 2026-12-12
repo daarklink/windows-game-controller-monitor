@@ -43,6 +43,10 @@ PrivilegesRequiredOverridesAllowed=dialog
 ; The only user area touched is the start-up entry, removed at uninstall.
 UsedUserAreasWarning=no
 CloseApplications=yes
+; Created by the running app (windows/runner/single_instance.cpp). Closing
+; the window only hides it in the notification area: setup asks the user to
+; quit it from the icon menu before updating.
+AppMutex=GameControllerMonitorRunning
 OutputDir=..\build\installer
 OutputBaseFilename=GameControllerMonitor-{#AppVersion}-setup
 Compression=lzma2

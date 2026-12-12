@@ -5,10 +5,28 @@
 #include <algorithm>
 
 #include "flutter_window.h"
+#include "single_instance.h"
 #include "utils.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+  std::vector<std::string> command_line_arguments =
+      GetCommandLineArguments();
+
+  // Passed by the Windows start-up entry. The window then stays hidden and
+  // the Dart side decides where it goes (lib/app/background_start.dart).
+  const bool start_in_background =
+      std::find(command_line_arguments.begin(), command_line_arguments.end(),
+                "--background") != command_line_arguments.end();
+
+  SingleInstance single_instance;
+  if (!single_instance.IsFirst()) {
+    if (!start_in_background) {
+      single_instance.ActivateRunningInstance();
+    }
+    return EXIT_SUCCESS;
+  }
+
   // Attach to console when present (e.g., 'flutter run') or create a
   // new console when running with a debugger.
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
@@ -20,15 +38,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
   flutter::DartProject project(L"data");
-
-  std::vector<std::string> command_line_arguments =
-      GetCommandLineArguments();
-
-  // Passed by the Windows start-up entry. The window then stays hidden and
-  // the Dart side decides where it goes (lib/app/background_start.dart).
-  const bool start_in_background =
-      std::find(command_line_arguments.begin(), command_line_arguments.end(),
-                "--background") != command_line_arguments.end();
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 

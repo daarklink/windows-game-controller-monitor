@@ -45,7 +45,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Afficher une icône dans la zone de notification'),
+      find.text('Afficher les manettes dans la zone de notification'),
       findsOneWidget,
     );
   });
@@ -66,10 +66,12 @@ void main() {
   testWidgets('tapping the file path shows it in the file manager', (
     tester,
   ) async {
+    // A desktop window: the whole settings page fits.
+    tester.view.physicalSize = const Size(1280, 1024);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await openSettings(tester);
 
-    await tester.ensureVisible(find.text('preferences.json'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('preferences.json'));
     await tester.pumpAndSettle();
 

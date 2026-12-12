@@ -37,6 +37,54 @@ class WindowsStartupRegistration implements StartupRegistration {
   });
 
   @override
+  void repair() {
+    final registered = _registeredCommand();
+    if (registered == null || !File(executableIn(registered)).existsSync()) {
+      enable();
+    }
+  }
+
+  /// The executable of a `Run` command: quoted, or up to the first space.
+  static String executableIn(String command) {
+    final trimmed = command.trim();
+    if (trimmed.startsWith('"')) {
+      final end = trimmed.indexOf('"', 1);
+      return end < 0 ? trimmed.substring(1) : trimmed.substring(1, end);
+    }
+    final space = trimmed.indexOf(' ');
+    return space < 0 ? trimmed : trimmed.substring(0, space);
+  }
+
+  String? _registeredCommand() => using((arena) {
+    final subKey = _runKey.toNativeUtf16(allocator: arena);
+    final name = valueName.toNativeUtf16(allocator: arena);
+    final size = arena<Uint32>();
+    var status = Advapi32.regGetValue(
+      Advapi32.hkeyCurrentUser,
+      subKey,
+      name,
+      Advapi32.rrfRtRegSz,
+      nullptr,
+      nullptr,
+      size,
+    );
+    if (status == Advapi32.errorFileNotFound) return null;
+    _check(status, 'RegGetValueW');
+    final data = arena<Uint8>(size.value).cast<Utf16>();
+    status = Advapi32.regGetValue(
+      Advapi32.hkeyCurrentUser,
+      subKey,
+      name,
+      Advapi32.rrfRtRegSz,
+      nullptr,
+      data.cast(),
+      size,
+    );
+    _check(status, 'RegGetValueW');
+    return data.toDartString();
+  });
+
+  @override
   void disable() => using((arena) {
     final status = Advapi32.regDeleteKeyValue(
       Advapi32.hkeyCurrentUser,

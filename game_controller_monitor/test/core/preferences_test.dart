@@ -100,5 +100,22 @@ void main() {
 
       expect(applied, [false, true]);
     });
+
+    test('may apply differently at start-up', () async {
+      final preferences = await Preferences.load(
+        InMemoryPreferencesStore(const PreferenceValues(launchAtStartup: true)),
+      );
+      final applied = <String>[];
+      PreferenceBinding<bool>(
+        preferences,
+        select: (values) => values.launchAtStartup,
+        apply: (enabled) => applied.add('apply $enabled'),
+        applyAtStart: (enabled) => applied.add('start $enabled'),
+      );
+
+      await preferences.setLaunchAtStartup(false);
+
+      expect(applied, ['start true', 'apply false']);
+    });
   });
 }

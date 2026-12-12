@@ -21,7 +21,7 @@ Du **JSON**, indenté et en UTF-8 :
   "schemaVersion": 1,
   "estimateXboxUsbBattery": true,
   "launchAtStartup": false,
-  "trayIconEnabled": false
+  "trayIconEnabled": true
 }
 ```
 
@@ -30,7 +30,7 @@ Du **JSON**, indenté et en UTF-8 :
 | `schemaVersion` | entier | `1` | Version du format, voir plus bas |
 | `estimateXboxUsbBattery` | booléen | `true` | Manette Xbox branchée en USB sans se recharger : afficher la dernière mesure Bluetooth (« Dernière mesure Bluetooth »). À `false`, le niveau approximatif transmis par la manette est affiché (4 paliers, « ≈ ») |
 | `launchAtStartup` | booléen | `false` | Lancer l'application, réduite, à l'ouverture de la session Windows |
-| `trayIconEnabled` | booléen | `false` | Afficher l'icône dans la zone de notification. Le réglage est enregistré, mais l'icône n'est pas encore implémentée (voir [evolutions.md](evolutions.md)) |
+| `trayIconEnabled` | booléen | `true` | Une icône par manette dans la zone de notification (l'icône de l'application si aucune n'est connectée). Fermer la fenêtre la range alors dans cette zone au lieu de quitter l'application |
 
 ### Pourquoi JSON
 
