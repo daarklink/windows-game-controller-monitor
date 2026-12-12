@@ -70,13 +70,17 @@ Mesures relevées sur une manette Xbox Series (Bluetooth LE puis USB), dont Wind
 - **USB en charge, ou adaptateur** : le palier est affiché avec « ≈ » et la mention « Niveau approximatif » ;
 - **Bluetooth sans mesure GATT** : « niveau non communiqué » plutôt que le faux 10 %.
 
+Le réglage « Estimer la batterie des manettes Xbox en USB » (activé par défaut) permet de désactiver la réutilisation de la dernière mesure : le palier transmis par la manette est alors toujours affiché, comme approximatif. `BatteryCorrector` reçoit une fonction (`reuseBluetoothMeasurement`) qu'il évalue à chaque correction : le réglage s'applique sans reconstruire la plateforme.
+
 Le rapprochement USB ⇄ Bluetooth se fait par nom de modèle, car Microsoft attribue un identifiant produit différent à chaque transport. Si plusieurs manettes du même modèle sont appairées, la mesure est ambiguë et l'application revient au niveau approximatif.
 
 `CorrectedBatterySource` décore la source WGI : la lecture, la correction (`BatteryCorrector`, logique pure et testée) et l'accès aux propriétés Bluetooth (`BluetoothBatteryReader`) restent séparés.
 
 ## 5. Aucune surveillance quand la fenêtre est réduite
 
-`WindowVisibilityBinding` écoute `AppLifecycleListener` : Flutter Windows signale la fenêtre comme « masquée » quand elle est réduite. La demande `MonitoringReason.visibleWindow` est alors relâchée et `ControllerMonitor.stop()` ferme les requêtes DevQuery et annule les minuteries : plus aucun cycle CPU n'est consommé. Au retour, la surveillance redémarre et relit immédiatement l'état.
+`WindowVisibilityBinding` suit l'état de `AppLifecycleListener` : Flutter Windows signale la fenêtre comme « masquée » (`hidden`) quand elle est réduite. La demande `MonitoringReason.visibleWindow` est alors relâchée et `ControllerMonitor.stop()` ferme les requêtes DevQuery et annule les minuteries : plus aucun cycle CPU n'est consommé. Au retour, la surveillance redémarre et relit immédiatement l'état.
+
+Exception : lancée en arrière-plan à l'ouverture de session, la fenêtre démarre réduite, mais Flutter la signale `inactive`, comme une fenêtre affichée. La surveillance attend alors le premier `resumed`, quand l'utilisateur ouvre la fenêtre (voir [installation.md](installation.md)).
 
 `MonitoringDemand` compte des **raisons** plutôt qu'un booléen : c'est ce qui permettra à l'icône de notification de maintenir la surveillance fenêtre réduite (voir [evolutions.md](evolutions.md)).
 
@@ -121,3 +125,11 @@ Simple Icons (CC0) a retiré les logos Xbox et Nintendo à la demande de leurs p
 - En bas : pourcentage, état de charge et jauge animée, colorée selon le niveau (rouge sous 20 %, orange sous 50 %). Un niveau qui n'est pas une mesure exacte porte une mention (« Niveau approximatif », « Dernière mesure Bluetooth ») dont l'infobulle explique la raison.
 - `BatteryInfo` étant une classe scellée, chaque cas (niveau, sans batterie, inconnu) est traité de façon exhaustive par un `switch`.
 - Thème Material 3 clair et sombre, qui suit le réglage système.
+
+## 10. Préférences
+
+- **Une API, un stockage.** `Preferences` est la seule classe que l'interface appelle (`setLaunchAtStartup(true)`…). Elle délègue l'écriture à un `PreferencesStore`, et le format est isolé dans `PreferencesJson`. Changer de format ou d'emplacement ne touche ni l'API ni l'interface, et les tests utilisent un stockage en mémoire.
+- **JSON dans `%APPDATA%\GameControllerMonitor`**, pour rester compatible avec une installation dans `Program Files`. Le format, les règles de lecture et d'évolution sont décrits dans [preferences.md](preferences.md).
+- **Enregistrer, puis appliquer.** Chaque changement est écrit immédiatement, puis les écouteurs sont notifiés. Les effets sur le système (clé de démarrage, icône, rafraîchissement) sont regroupés dans `PreferenceEffects` sous forme de `PreferenceBinding`. Chaque liaison applique son réglage au démarrage, ce qui corrige un état qui aurait divergé (exécutable déplacé, entrée supprimée), puis à chaque changement de sa valeur uniquement.
+- **Démarrage avec Windows par la clé `Run` de l'utilisateur**, plutôt qu'une tâche planifiée ou un raccourci dans le dossier Démarrage : pas de droits administrateur, visible et désactivable depuis le Gestionnaire des tâches, deux appels FFI. Le détail est dans [installation.md](installation.md).
+- **Icône de notification** : le réglage est enregistré et relié à un `TrayIcon` dont l'implémentation est vide pour l'instant (`UnavailableTrayIcon`). Brancher la vraie icône ne demandera que de remplacer cette classe dans `AppServices`.

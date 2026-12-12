@@ -1,11 +1,46 @@
 import 'dart:io';
 
+import '../core/platform/app_window.dart';
 import '../core/platform/controller_platform.dart';
+import '../core/platform/startup_registration.dart';
+import '../core/preferences/preferences.dart';
+import '../core/windows/startup/windows_startup_registration.dart';
+import '../core/windows/storage/windows_app_data.dart';
+import '../core/windows/window/windows_app_window.dart';
 import '../core/windows/windows_controller_platform.dart';
+import 'launch_options.dart';
 
-ControllerPlatform createControllerPlatform() {
-  if (Platform.isWindows) return WindowsControllerPlatform();
-  throw UnsupportedError(
-    'Controller monitoring is not implemented on ${Platform.operatingSystem}',
+// One function per operating-system service; a Linux version adds a branch
+// to each.
+
+ControllerPlatform createControllerPlatform(Preferences preferences) {
+  _requireWindows();
+  return WindowsControllerPlatform(
+    estimateXboxUsbBattery: () => preferences.estimateXboxUsbBattery,
   );
+}
+
+File preferencesFile() {
+  _requireWindows();
+  return WindowsAppData.preferencesFile;
+}
+
+StartupRegistration createStartupRegistration() {
+  _requireWindows();
+  return WindowsStartupRegistration(
+    arguments: const [LaunchOptions.backgroundFlag],
+  );
+}
+
+AppWindow createAppWindow() {
+  _requireWindows();
+  return WindowsAppWindow();
+}
+
+void _requireWindows() {
+  if (!Platform.isWindows) {
+    throw UnsupportedError(
+      'Not implemented on ${Platform.operatingSystem} yet',
+    );
+  }
 }

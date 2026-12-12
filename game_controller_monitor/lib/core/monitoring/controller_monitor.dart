@@ -50,6 +50,9 @@ class ControllerMonitor {
     _fallback.stop();
   }
 
+  /// For changes the platform cannot signal, such as a new preference.
+  void refresh() => _refresh();
+
   void dispose() {
     stop();
     _platform.dispose();

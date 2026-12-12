@@ -16,9 +16,17 @@ import 'bluetooth_battery.dart';
 ///   neither charges nor drains, so the last Bluetooth measurement remains
 ///   exact; otherwise the level is flagged as approximate.
 class BatteryCorrector {
-  const BatteryCorrector({this.catalog = const ControllerCatalog()});
+  const BatteryCorrector({
+    this.catalog = const ControllerCatalog(),
+    this.reuseBluetoothMeasurement = _always,
+  });
 
   final ControllerCatalog catalog;
+
+  /// Read on every correction, so a preference change applies at once.
+  final bool Function() reuseBluetoothMeasurement;
+
+  static bool _always() => true;
 
   bool needsBluetoothData(ControllerConnection connection) =>
       connection.type == ConnectionType.bluetooth || _isXbox(connection);
@@ -69,6 +77,7 @@ class BatteryCorrector {
     if (coarse is! BatteryLevel) return connection;
 
     final canReuseMeasurement =
+        reuseBluetoothMeasurement() &&
         connection.type == ConnectionType.usb &&
         coarse.chargeState != ChargeState.charging;
     final lastMeasured = canReuseMeasurement

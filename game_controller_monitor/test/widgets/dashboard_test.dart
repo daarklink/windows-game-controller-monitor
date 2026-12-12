@@ -4,8 +4,12 @@ import 'package:game_controller_monitor/core/models/battery_info.dart';
 import 'package:game_controller_monitor/core/models/connection_type.dart';
 import 'package:game_controller_monitor/core/models/controller_model.dart';
 import 'package:game_controller_monitor/core/models/game_controller.dart';
+import 'package:game_controller_monitor/core/preferences/preferences.dart';
 import 'package:game_controller_monitor/presentation/controllers_view_model.dart';
+import 'package:game_controller_monitor/presentation/settings_view_model.dart';
 import 'package:game_controller_monitor/widgets/dashboard_page.dart';
+
+import '../fakes/in_memory_preferences_store.dart';
 
 const dualSenseOverUsb = GameController(
   id: 'ds',
@@ -43,11 +47,22 @@ const xboxChargingOverUsb = GameController(
 
 void main() {
   late ControllersViewModel viewModel;
+  late SettingsViewModel settings;
 
-  setUp(() => viewModel = ControllersViewModel());
+  setUp(() async {
+    viewModel = ControllersViewModel();
+    settings = SettingsViewModel(
+      await Preferences.load(InMemoryPreferencesStore()),
+      preferencesFilePath:
+          r'C:\Users\me\AppData\Roaming\GameControllerMonitor\preferences.json',
+    );
+  });
 
-  Future<void> pumpDashboard(WidgetTester tester) =>
-      tester.pumpWidget(MaterialApp(home: DashboardPage(viewModel: viewModel)));
+  Future<void> pumpDashboard(WidgetTester tester) => tester.pumpWidget(
+    MaterialApp(
+      home: DashboardPage(viewModel: viewModel, settings: settings),
+    ),
+  );
 
   testWidgets('invites to connect a controller when none is present', (
     tester,

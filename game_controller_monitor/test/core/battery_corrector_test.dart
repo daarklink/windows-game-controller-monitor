@@ -97,6 +97,25 @@ void main() {
       );
     });
 
+    test('ignores the Bluetooth measurement when estimation is off', () {
+      final corrector = BatteryCorrector(
+        reuseBluetoothMeasurement: () => false,
+      );
+
+      final corrected = corrector.correct(usbXbox(ChargeState.idle), [
+        gatt(88, isConnected: false),
+      ]);
+
+      expect(
+        corrected.battery,
+        const BatteryLevel(
+          percent: 100,
+          chargeState: ChargeState.idle,
+          accuracy: BatteryAccuracy.approximate,
+        ),
+      );
+    });
+
     test('stays approximate when several pads of the model are paired', () {
       final corrected = corrector.correct(usbXbox(ChargeState.idle), [
         gatt(88, isConnected: false),

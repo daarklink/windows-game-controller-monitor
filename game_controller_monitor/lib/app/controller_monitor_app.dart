@@ -6,9 +6,14 @@ import 'app_services.dart';
 import 'app_theme.dart';
 
 class ControllerMonitorApp extends StatefulWidget {
-  const ControllerMonitorApp({super.key, required this.services});
+  const ControllerMonitorApp({
+    super.key,
+    required this.services,
+    this.startsVisible = true,
+  });
 
   final AppServices services;
+  final bool startsVisible;
 
   @override
   State<ControllerMonitorApp> createState() => _ControllerMonitorAppState();
@@ -20,7 +25,10 @@ class _ControllerMonitorAppState extends State<ControllerMonitorApp> {
   @override
   void initState() {
     super.initState();
-    _windowVisibility = WindowVisibilityBinding(widget.services.demand);
+    _windowVisibility = WindowVisibilityBinding(
+      widget.services.demand,
+      initiallyVisible: widget.startsVisible,
+    );
   }
 
   @override
@@ -37,7 +45,10 @@ class _ControllerMonitorAppState extends State<ControllerMonitorApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      home: DashboardPage(viewModel: widget.services.controllers),
+      home: DashboardPage(
+        viewModel: widget.services.controllers,
+        settings: widget.services.settings,
+      ),
     );
   }
 }
