@@ -60,7 +60,10 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
               const Divider(height: 32),
-              PreferencesFileLocation(path: viewModel.preferencesFilePath),
+              PreferencesFileLocation(
+                path: viewModel.preferencesFilePath,
+                onOpen: viewModel.revealPreferencesFile,
+              ),
             ],
           );
         },

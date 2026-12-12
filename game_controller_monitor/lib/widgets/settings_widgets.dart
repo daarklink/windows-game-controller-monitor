@@ -70,21 +70,45 @@ class PreferenceCheckbox extends StatelessWidget {
   }
 }
 
+/// Opens the file manager on the preferences file when tapped.
 class PreferencesFileLocation extends StatelessWidget {
-  const PreferencesFileLocation({super.key, required this.path});
+  const PreferencesFileLocation({
+    super.key,
+    required this.path,
+    required this.onOpen,
+  });
 
   final String path;
+  final Future<void> Function() onOpen;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListTile(
-      leading: const Icon(Icons.description_outlined),
-      title: const Text('Fichier de préférences'),
-      subtitle: SelectableText(
-        path,
-        style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'Consolas'),
+    return Tooltip(
+      message: "Afficher dans l'Explorateur de fichiers",
+      child: ListTile(
+        leading: const Icon(Icons.description_outlined),
+        title: const Text('Fichier de préférences'),
+        subtitle: Text(
+          path,
+          style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'Consolas'),
+        ),
+        trailing: const Icon(Icons.open_in_new),
+        onTap: () => _open(context),
       ),
     );
+  }
+
+  Future<void> _open(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await onOpen();
+    } on Exception {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text("Impossible d'ouvrir l'Explorateur de fichiers."),
+        ),
+      );
+    }
   }
 }

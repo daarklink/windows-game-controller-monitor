@@ -6,16 +6,20 @@ import 'package:game_controller_monitor/presentation/settings_view_model.dart';
 import 'package:game_controller_monitor/widgets/dashboard_page.dart';
 
 import '../fakes/in_memory_preferences_store.dart';
+import '../fakes/recording_file_revealer.dart';
 
 void main() {
   late InMemoryPreferencesStore store;
+  late RecordingFileRevealer revealer;
   late SettingsViewModel settings;
 
   setUp(() async {
     store = InMemoryPreferencesStore();
+    revealer = RecordingFileRevealer();
     settings = SettingsViewModel(
       await Preferences.load(store),
       preferencesFilePath: 'preferences.json',
+      fileRevealer: revealer,
     );
   });
 
@@ -57,5 +61,18 @@ void main() {
       find.widgetWithText(CheckboxListTile, 'Démarrer avec Windows'),
     );
     expect(checkbox.value, isTrue);
+  });
+
+  testWidgets('tapping the file path shows it in the file manager', (
+    tester,
+  ) async {
+    await openSettings(tester);
+
+    await tester.ensureVisible(find.text('preferences.json'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('preferences.json'));
+    await tester.pumpAndSettle();
+
+    expect(revealer.revealed, ['preferences.json']);
   });
 }

@@ -10,6 +10,7 @@ import 'package:game_controller_monitor/presentation/settings_view_model.dart';
 import 'package:game_controller_monitor/widgets/dashboard_page.dart';
 
 import '../fakes/in_memory_preferences_store.dart';
+import '../fakes/recording_file_revealer.dart';
 
 const dualSenseOverUsb = GameController(
   id: 'ds',
@@ -55,6 +56,7 @@ void main() {
       await Preferences.load(InMemoryPreferencesStore()),
       preferencesFilePath:
           r'C:\Users\me\AppData\Roaming\GameControllerMonitor\preferences.json',
+      fileRevealer: RecordingFileRevealer(),
     );
   });
 

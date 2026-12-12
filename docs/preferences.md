@@ -6,7 +6,7 @@
 %APPDATA%\GameControllerMonitor\preferences.json
 ```
 
-soit en général `C:\Users\<utilisateur>\AppData\Roaming\GameControllerMonitor\preferences.json`. Le chemin exact s'affiche en bas de la page Paramètres.
+soit en général `C:\Users\<utilisateur>\AppData\Roaming\GameControllerMonitor\preferences.json`. Le chemin exact s'affiche en bas de la page Paramètres. Un clic dessus ouvre l'Explorateur de fichiers sur le fichier, sélectionné (`explorer.exe /select,…`). Tant que le fichier n'existe pas, c'est son dossier qui s'ouvre, créé au besoin.
 
 - **Pourquoi AppData** : une application installée dans `Program Files` ne peut pas écrire à côté de son exécutable sans droits administrateur. AppData est propre à chaque utilisateur, accessible en écriture et conservé lors des mises à jour et des désinstallations.
 - **Pourquoi `Roaming`** : les réglages sont légers et suivent l'utilisateur d'un poste à l'autre dans un domaine. Des données propres à la machine, comme un cache ou des journaux, iraient dans `%LOCALAPPDATA%`.

@@ -2,8 +2,10 @@ import 'dart:io';
 
 import '../core/platform/app_window.dart';
 import '../core/platform/controller_platform.dart';
+import '../core/platform/file_revealer.dart';
 import '../core/platform/startup_registration.dart';
 import '../core/preferences/preferences.dart';
+import '../core/windows/shell/windows_file_revealer.dart';
 import '../core/windows/startup/windows_startup_registration.dart';
 import '../core/windows/storage/windows_app_data.dart';
 import '../core/windows/window/windows_app_window.dart';
@@ -35,6 +37,11 @@ StartupRegistration createStartupRegistration() {
 AppWindow createAppWindow() {
   _requireWindows();
   return WindowsAppWindow();
+}
+
+FileRevealer createFileRevealer() {
+  _requireWindows();
+  return WindowsFileRevealer();
 }
 
 void _requireWindows() {

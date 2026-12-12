@@ -41,7 +41,11 @@ class AppServices {
       window: createAppWindow(),
       tray: tray,
       controllers: controllers,
-      settings: SettingsViewModel(preferences, preferencesFilePath: file.path),
+      settings: SettingsViewModel(
+        preferences,
+        preferencesFilePath: file.path,
+        fileRevealer: createFileRevealer(),
+      ),
       preferenceEffects: PreferenceEffects.bind(
         preferences: preferences,
         monitor: monitor,

@@ -121,7 +121,7 @@ sequenceDiagram
 | `monitoring/ControllerMonitor` | Orchestrer : signaux, lecture, publication |
 | `monitoring/MonitoringDemand` | Démarrer ou arrêter la surveillance selon ses consommateurs (fenêtre, plus tard icône de notification) |
 | `platform/ControllerPlatform` | Contrat à implémenter par chaque système d'exploitation |
-| `platform/StartupRegistration`, `AppWindow` | Contrats : lancement à l'ouverture de session, fenêtre native |
+| `platform/StartupRegistration`, `AppWindow`, `FileRevealer` | Contrats : lancement à l'ouverture de session, fenêtre native, affichage d'un fichier dans le gestionnaire de fichiers |
 | `preferences/Preferences` | API des réglages : lecture, `setXxx()`, notification des changements |
 | `preferences/PreferenceValues` | Valeurs immuables des réglages et leurs défauts |
 | `preferences/PreferencesStore`, `JsonFilePreferencesStore` | Contrat de stockage et fichier JSON (écriture atomique) |
@@ -151,6 +151,7 @@ sequenceDiagram
 | `storage/WindowsAppData` | Dossier `%APPDATA%\GameControllerMonitor` |
 | `startup/WindowsStartupRegistration` | Clé `HKCU\…\Run` en FFI (`advapi32.dll`) |
 | `window/WindowsAppWindow` | Réduire, masquer, restaurer la fenêtre (`user32.dll`) |
+| `shell/WindowsFileRevealer` | Ouvrir l'Explorateur sur un fichier (`explorer.exe /select,`) |
 
 ### Interface
 
@@ -173,7 +174,7 @@ sequenceDiagram
 | `widgets/controller_grid.dart` | Grille de cartes et état vide |
 | `widgets/dashboard_page.dart` | Page principale, bouton Paramètres |
 | `widgets/settings_page.dart` | Page Paramètres |
-| `widgets/settings_widgets.dart` | Section, case à cocher enregistrée, emplacement du fichier |
+| `widgets/settings_widgets.dart` | Section, case à cocher enregistrée, emplacement du fichier (cliquable) |
 
 ## Arborescence
 
@@ -191,13 +192,14 @@ game_controller_monitor/
 │       ├── models/
 │       ├── monitoring/
 │       ├── observer/
-│       ├── platform/           contrats : manettes, démarrage, fenêtre
+│       ├── platform/           contrats : manettes, démarrage, fenêtre, fichiers
 │       ├── preferences/        réglages et fichier JSON
 │       ├── state/
 │       └── windows/            implémentation Windows (FFI)
 │           ├── battery/
 │           ├── devquery/
 │           ├── ffi/
+│           ├── shell/          Explorateur de fichiers
 │           ├── signals/
 │           ├── startup/        clé Run du registre
 │           ├── storage/        dossier AppData
