@@ -26,6 +26,52 @@ Windows affichera sûrement un avertissement car l'application n'est pas encore 
 
   ## Construction à partir du code source
 
+  ### Prérequis
+
+- Windows 10 (version 1809) ou plus récent
+- [Flutter](https://docs.flutter.dev/get-started/install/windows)
+- [Visual Studio 2022](https://visualstudio.microsoft.com/) ou plus récent, avec la charge de travail **« Développement Desktop en C++ »**
+- [Inno Setup 6](https://jrsoftware.org/isinfo.php), seulement pour produire l'installateur : `winget install JRSoftware.InnoSetup`
+
+Vérifiez l'installation avec `flutter doctor` : les lignes « Flutter » et « Visual Studio » doivent être cochées.
+
+### Récupérer le code
+
+```powershell
+git clone https://github.com/daarklink/windows-game-controller-monitor.git
+cd windows-game-controller-monitor/game_controller_monitor
+flutter pub get
+```
+
+### Lancer en développement
+
+```powershell
+flutter run -d windows
+flutter test
+```
+
+### Compiler
+
+```powershell
+flutter build windows --release
+```
+
+L'application compilée se trouve dans `build\windows\x64\runner\Release\`. Ce dossier se lance tel quel ou se copie ailleurs, **en entier** : l'exécutable seul ne fonctionne pas.
+
+### Produire l'installateur
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installer\build_installer.ps1
+```
+
+Le script compile la version release, puis crée `build\installer\GameControllerMonitor-<version>-setup.exe`. Ce fichier installe l'application dans `Program Files` avec un raccourci dans le menu Démarrer et un désinstalleur.
+
+### Version
+
+La version est définie dans `pubspec.yaml` (`version: 0.1.0+1`) : modifiez cette ligne avant de produire un nouvel installateur. Un installateur plus récent met à jour l'installation existante.
+
+Plus de détails : [docs/compilation.md](docs/compilation.md).
+
   ## Désinstallation
   La manière la plus simple de désinstaller l'application est de se rendre dans les paramètres de Windows, puis dans `Applications > Applications installées` et de chercher dans la liste `GameControllerMonitor` puis de cliquer sur `Désinstaller`.
 
