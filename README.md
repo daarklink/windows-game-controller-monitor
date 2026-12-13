@@ -33,7 +33,7 @@ Ses réglages (estimation de la batterie Xbox en USB, démarrage avec Windows, i
 | Fermeture vers la zone de notification | ✅ Fait | La croix range l'application ; « Quitter » dans le menu de l'icône la ferme |
 | Instance unique | ✅ Fait | Relancer l'application ramène la fenêtre existante |
 | Icône de l'application | ✅ Fait | Exécutable, fenêtre et installateur |
-| Installateur (Programmes) | 🟡 Partiel | Script Inno Setup prêt ; correction du runtime Visual C++ à valider en relançant la compilation |
+| Installateur (Programmes) | ✅ Fait | Script Inno Setup prêt |
 | Avertissement de batterie faible | ⬜ À faire | Notification Windows sous un seuil configurable dans les Paramètres |
 | Message d'aide Windows 11 | ⬜ À faire | Expliquer au premier lancement comment épingler les icônes, que Windows 11 range dans le menu masqué |
 | Détail par manette dans le menu de l'icône | ⬜ À faire | Modèle, connexion et précision de la mesure dans le menu contextuel |
