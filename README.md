@@ -107,7 +107,7 @@ Plus de détails : [docs/compilation.md](docs/compilation.md).
 
   *Note les données de l'application ne seront pas supprimées automatiquement.*
 
-  Pour supprimer les données de l'application, se rendre dans `C:\Users\axelm\AppData\Roaming` et supprimer le dossier `GameControllerMonitor`.
+  Pour supprimer les données de l'application, se rendre dans `C:\Users\USER\AppData\Roaming` et supprimer le dossier `GameControllerMonitor`.
 
   ## Usage de l'IA générative
   L'IA générative a été utilisée pour réaliser ce projet, notamment pour écrire du code, de la documentation et créer des visuels et icônes.
